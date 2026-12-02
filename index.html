@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mall Navigation Prototypes — CS 6750 Team Project</title>
+<title>Mall Navigation Prototype — CS 6750 Team Project</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/css/wire.css">
 <style>
@@ -11,43 +11,90 @@
   .wrap{max-width:980px;margin:0 auto;padding:36px 20px 60px}
   h1{font-size:28px;margin:0 0 6px}
   .lead{color:#555;margin:0 0 24px;max-width:720px;line-height:1.5}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-  .pcard{background:#fff;border:1.5px solid #c9c9c9;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
-  .pcard:hover{border-color:var(--accent)}
-  .pcard .lbl{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
-  .pcard h3{margin:0;font-size:19px}
-  .pcard p{margin:0;color:#555;font-size:14px;line-height:1.45;flex:1}
-  .pcard .go{display:flex;gap:8px;margin-top:8px}
-  .note{margin-top:28px;background:#fff;border:1.5px dashed #aaa;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55}
-  .note code{background:#f1f1f1;padding:1px 5px;border-radius:4px}
+  .hero-card{background:#fff;border:2px solid var(--accent);border-radius:18px;padding:24px;display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:center;box-shadow:0 8px 30px rgba(37,99,235,.12)}
+  .hero-card .lbl{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+  .hero-card h2{font-size:24px;margin:6px 0 8px;color:var(--ink);text-transform:none;letter-spacing:0}
+  .hero-card p{margin:0 0 10px;color:#444;line-height:1.5}
+  .hero-card ul{margin:0 0 14px;padding-left:20px;color:#444;line-height:1.55;font-size:14px}
+  .hero-card .go{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-card img{width:100%;border-radius:16px;border:6px solid #111827}
+  @media (max-width:700px){.hero-card{grid-template-columns:1fr}.hero-card img{max-width:220px;margin:0 auto;display:block}}
+  .how{margin-top:18px;background:#fff;border:1.5px solid #c9c9c9;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.55}
+  .how h3{margin:0 0 6px;font-size:16px}
+  .how ol{margin:0;padding-left:20px}
+  .iter{margin-top:34px}
+  .iter h3{font-size:15px;color:#555;margin:0 0 4px}
+  .iter .sub{color:#777;font-size:13px;margin:0 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .pcard{background:#fff;border:1.5px solid #d4d4d4;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;color:inherit}
+  .pcard .lbl{font-size:11px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.05em}
+  .pcard h4{margin:0;font-size:16px}
+  .pcard p{margin:0;color:#666;font-size:13px;line-height:1.45;flex:1}
+  .pcard .go{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .note{margin-top:22px;background:#fff;border:1.5px dashed #aaa;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55}
+  a.btn{text-decoration:none}
+  .note code,.how code{background:#f1f1f1;padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Mall Navigation Prototypes — CS 6750 Team Project</h1>
-  <p class="lead">Three medium-fidelity, clickable wireframes of a phone interface for finding the best route through a mall, for single and multiple stops across floors. All three use the same fictional mall, Riverside Commons (3 floors, 17 places).</p>
-  <div class="cards">
-    <div class="pcard">
-      <span class="lbl">Prototype A · Idea #41</span>
-      <h3>Reserve-ahead stops</h3>
-      <p>Search for an item, see which stores have it in stock, reserve it, and pick it up with a code at each stop on your route.</p>
-      <div class="go"><a class="btn primary sm" href="a-reserve-ahead.html">Open</a><a class="btn ghost sm" href="a-reserve-ahead.html?facilitator=1">Open with facilitator panel</a></div>
+  <h1>Mall Navigation — CS 6750 Team Project</h1>
+  <p class="lead">A phone interface for finding the best route through a mall, for one stop or many, across floors. Everything uses the same fictional mall, Riverside Commons (3 floors, 17 places, 2 escalators, 1 elevator).</p>
+
+  <div class="hero-card">
+    <div>
+      <span class="lbl">Final prototype · Iteration 2</span>
+      <h2>Floor-aware mall navigation</h2>
+      <p>Built on Prototype C (floor-aware routing), with product search from Prototype A and a simplified progress tracker from Prototype B.</p>
+      <ul>
+        <li>Search a product and see which stores have it in stock, or search a store</li>
+        <li>Go now to one place, or build a multi-stop trip</li>
+        <li>One recommended route with time and floor changes, plus Compare routes and an Elevators only option</li>
+        <li>One clear next step at a time with the current floor, landmarks, and a floor map</li>
+        <li>Add, skip, restore, or mark stops done as you go, with Undo for each change</li>
+      </ul>
+      <div class="go"><a class="btn primary" href="final.html">Open the final prototype</a><a class="btn ghost" href="final.html?facilitator=1">Open with facilitator panel</a></div>
     </div>
-    <div class="pcard">
-      <span class="lbl">Prototype B · Idea #47</span>
-      <h3>Shopping progress tracker</h3>
-      <p>Build a stop list, then mark each stop Done or Skip as you go, with a progress bar, time left, and undo or add back for skipped stops.</p>
-      <div class="go"><a class="btn primary sm" href="b-progress-tracker.html">Open</a><a class="btn ghost sm" href="b-progress-tracker.html?facilitator=1">Open with facilitator panel</a></div>
-    </div>
-    <div class="pcard">
-      <span class="lbl">Prototype C · Idea #40</span>
-      <h3>Floor-aware stop ordering</h3>
-      <p>Stops are grouped by floor to cut down on floor changes, with a floor change card between groups and a comparison against the shortest walk.</p>
-      <div class="go"><a class="btn primary sm" href="c-floor-aware.html">Open</a><a class="btn ghost sm" href="c-floor-aware.html?facilitator=1">Open with facilitator panel</a></div>
+    <a href="final.html"><img src="screenshots/final/F5-floor-change-step.png" alt="Final prototype: floor change step"></a>
+  </div>
+
+  <div class="how">
+    <h3>How to use it</h3>
+    <ol>
+      <li>Open <code>final.html</code> on a phone, or on a computer, where it shows inside a phone frame. Nothing to install, and no account needed.</li>
+      <li>Search for something (try <b>phone charger</b> or <b>running shoes</b>), pick a store, then tap <b>Go now</b> or <b>+ Add to trip</b>.</li>
+      <li>Your location is simulated. During navigation, tap <b>Next step</b> as you "walk," and <b>I'm at …</b> when you arrive.</li>
+      <li>Tap <b>?</b> on the home screen for a short in-app guide.</li>
+    </ol>
+  </div>
+
+  <div class="iter">
+    <h3>Iteration 1 prototypes</h3>
+    <p class="sub">The three medium-fidelity wireframes evaluated in the first iteration.</p>
+    <div class="cards">
+      <div class="pcard">
+        <span class="lbl">Prototype A · Idea #41</span>
+        <h4>Reserve-ahead stops</h4>
+        <p>Search for an item, see stock, reserve it, and pick it up with a code on your route.</p>
+        <div class="go"><a class="btn sm ghost" href="a-reserve-ahead.html">Open</a><a class="btn sm ghost" href="a-reserve-ahead.html?facilitator=1">Facilitator</a></div>
+      </div>
+      <div class="pcard">
+        <span class="lbl">Prototype B · Idea #47</span>
+        <h4>Shopping progress tracker</h4>
+        <p>Build a stop list, then mark each stop Done or Skip, with progress, time left, and undo.</p>
+        <div class="go"><a class="btn sm ghost" href="b-progress-tracker.html">Open</a><a class="btn sm ghost" href="b-progress-tracker.html?facilitator=1">Facilitator</a></div>
+      </div>
+      <div class="pcard">
+        <span class="lbl">Prototype C · Idea #40</span>
+        <h4>Floor-aware stop ordering</h4>
+        <p>Stops grouped by floor to cut floor changes, with floor change cards and a route comparison.</p>
+        <div class="go"><a class="btn sm ghost" href="c-floor-aware.html">Open</a><a class="btn sm ghost" href="c-floor-aware.html?facilitator=1">Facilitator</a></div>
+      </div>
     </div>
   </div>
+
   <div class="note">
-    <b>Facilitator mode.</b> Add <code>?facilitator=1</code> to a prototype's address, use the "Open with facilitator panel" links, click the small <b>≡</b> button in the bottom-right corner, or press <b>Shift+F</b>. The panel records the participant ID, the task, a timer, every tap inside the phone, screens visited, back presses, facilitator marks, notes, and post-task ratings. Data stays in this browser's local storage and is never sent anywhere. Use the export buttons to download CSV or JSON.
+    <b>Facilitator mode.</b> Add <code>?facilitator=1</code> to any prototype's address, click the small <b>≡</b> button in the bottom-right corner, or press <b>Shift+F</b>. The panel records the participant ID, the task, a timer, every tap inside the phone (including dead taps), screens visited, back presses, facilitator marks (errors, help, outcome), notes, and post-task ratings (SEQ and confidence). The final prototype has its own task list (F1–F3) for the final evaluation. Data stays in this browser's local storage and is never sent anywhere. Use the export buttons to download CSV or JSON.
   </div>
 </div>
 </body>
