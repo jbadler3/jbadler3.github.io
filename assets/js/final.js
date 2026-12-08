@@ -429,21 +429,69 @@
     newtrip() { P.restart(); }
   };
 
-  /* ---------- facilitator tasks for the final evaluation ---------- */
+  /* ---------- facilitator tasks for the final evaluation (Appendix G script) ---------- */
   const fresh = () => ({ stops: [], pref: "floors", phase: "plan", here: hereObj("entrance"), leg: null, q: "" });
+  /* The three stops used by tasks 2 to 5 of the final evaluation (Section 12.2 and Appendix G). */
+  const T_STOPS = ["care", "bean", "thread"];
+  const catOf = id => (loc(id) || {}).cat;
+  const isCoffee = id => /coffee/i.test((loc(id) || {}).name || "");
+  const hasTripStops = s => { const ids = s.stops.map(x => x.id); return ids.some(id => catOf(id) === "Pharmacy") && ids.some(isCoffee) && ids.some(id => catOf(id) === "Clothing"); };
+  const tripUp = s => hasTripStops({ stops: s.stops.filter(x => x.status === "up") });
+  const chargerOK = id => { const x = stockOf("charger", id); return !!x && x.qty > 0; };
+  const coffeeStop = s => s.stops.find(x => isCoffee(x.id));
+  const setTrip = s => { s.stops = T_STOPS.map(id => ({ id, status: "up", item: null, pin: false })); s.pref = "floors"; };
   const presets = {
     skiptrip(s) {
       s.stops = [{ id: "bean", status: "up", item: null, pin: false }, { id: "books", status: "up", item: null, pin: false }, { id: "sunny", status: "up", item: null, pin: false }];
       s.phase = "nav"; toNav(s);
-    }
+    },
+    planned(s) { setTrip(s); P.go("route"); },          // task 3: trip planned, on the route screen
+    plannedStart(s) { setTrip(s); P.go("route"); },     // task 4: same, participant starts the trip
+    navTrip(s) { setTrip(s); s.phase = "nav"; toNav(s); } // task 5: trip in progress
   };
+
+  /* answer keys for the verbal tasks, computed from the mall data */
+  function key3() {
+    const from = M.entrance, o = k => { const ord = bestOrder(T_STOPS, from, k); return { ord, st: stats(ord, from, k) }; };
+    const all = PREF_KEYS.map(k => Object.assign({ k }, o(k))), w = all.find(x => x.k === "walk");
+    return "Answer key: Less walking, " + Math.round(w.st.meters) + " m, " + changeWord(w.st.changes).toLowerCase() + " (" + all.map(x => PREFS[x.k].short + " " + Math.round(x.st.meters) + " m / " + x.st.changes).join(", ") + ").";
+  }
+  function key4() {
+    const ord = bestOrder(T_STOPS, M.entrance, "floors"), st = stats(ord, M.entrance, "floors"), L = st.legs.find(x => x.connector);
+    return "Answer key (Fewer floor changes): " + (L ? L.connector.name + " " + L.dir + " to Floor " + L.to + ", after " + loc(ord[st.legs.indexOf(L) - 1] || "entrance").name : "no floor change") + ". Order: " + ord.map(id => loc(id).short).join(" \u2192 ") + ".";
+  }
+  const S = () => P.state, cur = () => (P.cur || {}).id;
   const tasks = [
-    { id: "F1", label: "Find a store that has a USB-C phone charger in stock and walk there", hint: "Starts on Home. Success = arrives (I'm here) at Volt Electronics, Tech Hub, or Hartwell. Error = picks CarePlus Pharmacy (out of stock) without noticing the warning." },
-    { id: "F2", label: "Plan one trip to CarePlus Pharmacy, Tech Hub, and Starlight Cinema using elevators only, then follow it to the end", hint: "Starts on Home. Success = Trip complete screen with 3 stops and Elevators only selected (route uses the Elevator, 2 floor changes)." },
-    { id: "F3", label: "You are on a trip. Skip PageTurn Books, then change your mind, bring it back, and finish the trip", preset: "skiptrip", hint: "Starts in navigation to Bean & Leaf, PageTurn Books, Sunny Days. Success = Skip (or Undo/Restore) used and Trip complete with all 3 stops done, 0 skipped." },
+    { id: "T1", label: "Find a store that has a phone charger in stock and start directions to it.",
+      hint: "Starts on Home. Auto-detected when navigation starts to Volt Electronics, Tech Hub, or Hartwell (CarePlus is out of stock). Then ask: \u201cHow easy was this, from 1 to 7?\u201d",
+      watch(a, m) { const s = S(), c = P.cur || {}; if (c.id === "results" && /charg|usb|phone/i.test((c.params || {}).q || "")) m("charger results shown"); if (c.id === "store" && c.params && c.params.item === "charger" && !chargerOK(c.params.id)) m("viewed out-of-stock store"); if (s.phase === "plan" && s.stops.some(x => x.status === "up" && chargerOK(x.id)) && cur() === "route") m("route to charger store shown"); },
+      check() { const s = S(); return s.phase === "nav" && s.leg && chargerOK(s.leg.target) ? "Directions started to " + loc(s.leg.target).name : ""; } },
+    { id: "T2", label: "Go back to the home screen. Plan a trip to a pharmacy, a coffee shop, and a clothing store using the route with the fewest floor changes.",
+      hint: "Starts on Home (fresh). Auto-detected when the trip has a pharmacy, a coffee shop, and a clothing store, Fewer floor changes is selected, and the route (or directions) is showing. Fewer floor changes is the default, so note whether they checked it.",
+      watch(a, m) { const s = S(); if (cur() === "compare") m("compare opened"); if (s.pref !== "floors") m("preference changed to " + PREFS[s.pref].short); },
+      check() { const s = S(); return tripUp(s) && s.pref === "floors" && (cur() === "route" || s.phase === "nav") ? "Trip planned: " + s.stops.filter(x => x.status === "up").map(x => loc(x.id).short).join(", ") + " with Fewer floor changes" : ""; } },
+    { id: "T3", label: "Compare the route options and tell me which one walks less and how many floor changes it has.",
+      preset: "planned", keepIf: s => s.phase === "plan" && tripUp(s),
+      hint: () => "Continues from task 2, or sets up the 3-stop trip on the route screen. Verbal answer: mark the outcome yourself. " + key3(),
+      watch(a, m) { if (cur() === "compare") m("compare opened"); } },
+    { id: "T4", label: "Start the trip and tell me which escalator or elevator you would take to reach the next floor.",
+      preset: "plannedStart", keepIf: s => tripUp(s) && !s.stops.some(x => x.status !== "up"),
+      hint: () => "Continues from task 3, or sets up the 3-stop trip on the route screen. Verbal answer: mark the outcome yourself. " + key4(),
+      watch(a, m) { const s = S(); if (s.phase === "nav") m("trip started"); if (cur() === "route-nav") m("route options opened"); if (s.leg && s.leg.steps[s.leg.i] && s.leg.steps[s.leg.i].kind === "ride") m("floor change step shown"); } },
+    { id: "T5", label: "Skip the coffee shop, then add it back and finish the trip.",
+      preset: "navTrip", keepIf: s => s.phase === "nav" && tripUp(s) && !s.stops.some(x => x.status === "done"),
+      hint: "Continues from task 4, or starts the 3-stop trip in navigation. Auto-detected when Bean & Leaf was skipped, then restored, and the Trip complete screen shows it done.",
+      watch(a, m) { const c = coffeeStop(S()); if (!c) return; if (c.status === "skipped") m("coffee skipped"); if (Fac.hasMilestone("coffee skipped") && c.status !== "skipped") m("coffee restored"); },
+      check() { const s = S(), c = coffeeStop(s); return Fac.hasMilestone("coffee restored") && c && c.status === "done" && cur() === "done" ? "Coffee skipped, restored, and trip finished (" + s.stops.filter(x => x.status === "done").length + " stops done)" : ""; } },
     { id: "F0", label: "Free exploration (think aloud)" }
   ];
-  Fac.init({ proto: "F", name: "Final prototype: Mall Navigation", tasks, onTaskStart: t => { P.restart(); if (t && t.preset) P.applyPreset(t.preset); } });
+  Fac.init({ proto: "F", name: "Final prototype: Mall Navigation", tasks, autoAdvance: true,
+    ratings: [{ k: "seq_ease", label: "How easy was this, from 1 to 7? (1 = very difficult, 7 = very easy)" }],
+    finalQuestions: [{ k: "easiest", q: "1. What was easiest?" }, { k: "confusing", q: "2. What was confusing?" }, { k: "would_use", q: "3. Would you use this at a mall, and why?" }],
+    onTaskStart: (t, reset, force) => {
+      if (!force && t && t.keepIf && P.state && t.keepIf(P.state)) return; // continue from the previous task
+      P.restart(); if (t && t.preset) P.applyPreset(t.preset);
+    } });
   P.init({ tag: "Final prototype", home: "home", initState: fresh, screens, actions, presets });
   window.FinalProto = { ITEMS, order, stats, buildSteps, syncLeg };
 })();

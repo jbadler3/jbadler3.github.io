@@ -28,10 +28,15 @@ Files: `final.html`, `assets/js/final.js`, `assets/css/final.css` (it reuses `ma
 
 ## Facilitator mode
 Open any prototype with `?facilitator=1`, click the small ≡ button (bottom right), or press Shift+F.
-The final prototype's tasks are:
-- **F1:** find a store with a phone charger in stock and walk there
-- **F2:** plan a 3-stop trip with elevators only and follow it
-- **F3:** skip a stop mid-trip, restore it, and finish
+The final prototype's tasks match the final evaluation script (Section 12.2 and Appendix G), with the exact wording to read aloud:
+- **T1:** Find a store that has a phone charger in stock and start directions to it. (auto-detected)
+- **T2:** Go back to the home screen. Plan a trip to a pharmacy, a coffee shop, and a clothing store using the route with the fewest floor changes. (auto-detected)
+- **T3:** Compare the route options and tell me which one walks less and how many floor changes it has. (verbal; answer key in the panel)
+- **T4:** Start the trip and tell me which escalator or elevator you would take to reach the next floor. (verbal; answer key in the panel)
+- **T5:** Skip the coffee shop, then add it back and finish the trip. (auto-detected)
+- **F0:** Free exploration (think aloud)
+
+Tasks 1 and 2 start on a fresh Home screen. Tasks 3 to 5 continue from the previous task when the trip is already set up, or set up the 3-stop trip (CarePlus Pharmacy, Bean & Leaf Coffee, Threadline Clothing) when started directly. Each run records success/partial/fail, time on task, the 1 to 7 ease rating, notes, milestones, and auto-detection; the three final questions are saved per participant. The tasks CSV and JSON exports include all of these.
 
 All data is stored in localStorage under `mallNavProto.v1` and only leaves the browser when exported.
 
